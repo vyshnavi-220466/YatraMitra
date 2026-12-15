@@ -25,12 +25,13 @@ public class StaffAuthController {
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> register(@RequestBody Map<String, String> body) {
         String fullName = body.getOrDefault("fullName", "").trim();
-        String phone = body.getOrDefault("phone", "").replaceAll("\D", "");
+        String phone = body.getOrDefault("phone", "").replaceAll("\\D", "");
         String staffRole = body.getOrDefault("staffRole", "Volunteer").trim();
         String pin = body.getOrDefault("pin", "").trim();
 
         if (fullName.length() < 2 || phone.length() != 10 || pin.length() < 4) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Valid name, 10-digit phone, and 4-digit PIN are required."));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Valid name, 10-digit phone, and 4-digit PIN are required."));
         }
         if (staffRepo.existsByPhone(phone)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Phone number already registered."));
@@ -50,8 +51,7 @@ public class StaffAuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "registrationId", regId,
                 "fullName", fullName,
-                "staffRole", staffRole
-        ));
+                "staffRole", staffRole));
     }
 
     @PostMapping("/login")
@@ -69,7 +69,6 @@ public class StaffAuthController {
         return ResponseEntity.ok(Map.of(
                 "registrationId", m.getRegistrationId(),
                 "fullName", m.getFullName(),
-                "staffRole", m.getStaffRole()
-        ));
+                "staffRole", m.getStaffRole()));
     }
 }
